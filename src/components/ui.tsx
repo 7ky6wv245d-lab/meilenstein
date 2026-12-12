@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent, type P
 import { Link } from "react-router-dom";
 import type { Challenge } from "../types";
 import { useApp } from "../ctx";
-import { ContourArt, KindGlyph } from "./Art";
+import { ArtImg, KindGlyph } from "./Art";
 import { clamp, desc, fmtAmount, fmtDate, fmtNum, phaseOf, title } from "../lib/util";
 
 export function Modal({ open, onClose, label, children, wide }: { open: boolean; onClose: () => void; label: string; children: ReactNode; wide?: boolean }) {
@@ -130,7 +130,7 @@ export function ChallengeCard({ c, big }: { c: Challenge; big?: boolean }) {
   return (
     <article className={"card ccard k-" + c.kind + (big ? " big" : "")}>
       <Link to={`/challenges/${c.id}`} className="ccard-art" aria-hidden="true" tabIndex={-1}>
-        <ContourArt seed={c.id} kind={c.kind} />
+        <ArtImg kind={c.kind} seed={c.id} />
         <span className="glyph"><KindGlyph kind={c.kind} size={big ? 34 : 26} /></span>
       </Link>
       <div className="ccard-top">

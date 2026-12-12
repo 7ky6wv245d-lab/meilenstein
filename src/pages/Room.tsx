@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
 import { Avatar } from "../lib/personas";
 import { Bar, DragJoin, ErrorBox, KindBadge, Ring, Spinner } from "../components/ui";
-import { ContourArt, KindGlyph } from "../components/Art";
+import { ArtImg, KindGlyph } from "../components/Art";
 import { MapView } from "../components/MapView";
 import { CAP, QUICK, addDays, berlinToday, desc, fmtAmount, fmtDate, fmtNum, phaseOf, timeAgo, title, unitOf } from "../lib/util";
 
@@ -88,7 +88,7 @@ export default function Room() {
     <>
       <p><Link className="link" to="/challenges">← {t("ch.back")}</Link></p>
       <div className="room-banner">
-        <ContourArt seed={c.id} kind={c.kind} rings={20} />
+        <ArtImg kind={c.kind} seed={c.id} />
         <span className="glyph"><KindGlyph kind={c.kind} size={44} /></span>
       </div>
       <header className="room-head">

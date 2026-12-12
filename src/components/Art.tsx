@@ -106,3 +106,11 @@ export function Skyline({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export const ART: Record<Kind, string> = { run: "/art/gate.jpg", cleanup: "/art/spree.jpg", steps: "/art/victoria.jpg" };
+
+/** Engraved Berlin artwork per challenge type; the crop varies per challenge so cards don't repeat. */
+export function ArtImg({ kind, seed = 0, className }: { kind: Kind; seed?: number; className?: string }) {
+  const pos = ["50% 30%", "50% 60%", "50% 45%", "50% 15%", "50% 75%"][Math.abs(seed) % 5];
+  return <img className={className} src={ART[kind]} alt="" loading="lazy" decoding="async" width="1000" height="1327" style={{ objectPosition: pos }} />;
+}

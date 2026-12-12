@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/instrument-sans";
+import "@fontsource/anton";
 import "./styles.css";
 import App from "./App";
 import { createBackend } from "./backend";

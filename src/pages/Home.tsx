@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
 import { ChallengeCard, ErrorBox, Spinner } from "../components/ui";
-import { Skyline, ContourArt } from "../components/Art";
+import { ART } from "../components/Art";
 import { Avatar, PERSONAS, LORE } from "../lib/personas";
 import { Character } from "../components/Character";
 import { fmtNum, phaseOf, timeAgo } from "../lib/util";
@@ -25,18 +25,27 @@ export default function Home() {
     : [];
   return (
     <>
-      <section className="hero">
-        <div className="hero-bg" aria-hidden="true" />
-        <ContourArt className="hero-contour" seed={7} kind="cleanup" rings={18} />
-        <Skyline className="hero-sky" />
-        <p className="eyebrow">{t("hero.eyebrow")}</p>
-        <h1>{t("hero.title")}</h1>
-        <p className="lead">{t("hero.sub")}</p>
-        <div className="row gap wrap">
-          <Link className="btn" to="/challenges">{t("hero.cta")}</Link>
-          <a className="btn ghost" href="#how">{t("hero.cta2")}</a>
+      <section className="poster">
+        <div className="poster-text">
+          <p className="eyebrow">{t("hero.eyebrow")}</p>
+          <h1>{t("hero.title")}</h1>
+          <p className="lead">{t("hero.sub")}</p>
+          <div className="row gap wrap">
+            <Link className="btn" to="/challenges">{t("hero.cta")}</Link>
+            <a className="btn ghost" href="#how">{t("hero.cta2")}</a>
+          </div>
+        </div>
+        <div className="tri" aria-hidden="true">
+          <img className="t1" src={ART.steps} alt="" width="1000" height="1327" />
+          <img className="t2" src={ART.run} alt="" width="1000" height="1327" />
+          <img className="t3" src={ART.cleanup} alt="" width="1000" height="1327" />
         </div>
       </section>
+      <div className="band" aria-hidden="true">
+        <div className="band-track">
+          {[0, 1].map((k) => <span key={k}>{t("band")}</span>)}
+        </div>
+      </div>
 
       <section className="stats" aria-label="Impact">
         {imp.error ? <ErrorBox error={imp.error} retry={imp.reload} /> : stats.length === 0 ? <Spinner /> : stats.map(([v, l]) => (
