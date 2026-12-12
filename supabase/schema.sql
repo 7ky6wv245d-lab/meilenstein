@@ -532,3 +532,33 @@ notify pgrst, 'reload schema';
 --   update public.profiles set is_admin = true
 --   where id = (select id from auth.users where email = 'DEINE@EMAIL.DE');
 -- =====================================================================
+
+-- ---------- hardening: who may call which function (applied on the live project) ----------
+alter function public.berlin_today() set search_path = public;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.posts_rate_limit() from public, anon, authenticated;
+revoke execute on function public.my_profile() from public, anon;
+revoke execute on function public.my_progress() from public, anon;
+revoke execute on function public.log_progress(bigint, numeric, text) from public, anon;
+revoke execute on function public.toggle_kudos(bigint) from public, anon;
+revoke execute on function public.flag_post(bigint, text) from public, anon;
+revoke execute on function public.admin_flags() from public, anon;
+revoke execute on function public.resolve_flag(bigint, boolean) from public, anon;
+revoke execute on function public.create_proposal(text, text, text, text) from public, anon;
+revoke execute on function public.toggle_support(bigint) from public, anon;
+revoke execute on function public.approve_proposal(bigint, date, date, numeric) from public, anon;
+revoke execute on function public.reject_proposal(bigint) from public, anon;
+revoke execute on function public.claim_certificate(bigint) from public, anon;
+revoke execute on function public.issue_certificate(text, bigint) from public, anon;
+revoke execute on function public.mint_vouchers(text, text, text[]) from public, anon;
+revoke execute on function public.voucher_stats() from public, anon;
+revoke execute on function public.mark_voucher_redeemed(bigint) from public, anon;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.challenge_overview() to anon, authenticated;
+grant execute on function public.participants(bigint) to anon, authenticated;
+grant execute on function public.feed(int) to anon, authenticated;
+grant execute on function public.proposal_list() to anon, authenticated;
+grant execute on function public.verify_certificate(text) to anon, authenticated;
+grant execute on function public.impact_stats() to anon, authenticated;
+grant execute on function public.berlin_today() to anon, authenticated;
