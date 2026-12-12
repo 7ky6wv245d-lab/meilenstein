@@ -9,4 +9,4 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/site_facts" -H "apikey: ${{ secrets.SUPABASE_KEY }}" -H "Content-Type: application/json" -d '{}'
+      - run: curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/impact_stats" -H "apikey: ${{ secrets.SUPABASE_KEY }}" -H "Content-Type: application/json" -d '{}'
