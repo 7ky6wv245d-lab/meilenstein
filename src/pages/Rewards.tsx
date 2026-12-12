@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useApp, useLoad } from "../ctx";
 import { ErrorBox, Spinner } from "../components/ui";
+import { Character } from "../components/Character";
+import { PERSONAS, LORE, personaName } from "../lib/personas";
+import { useLevel } from "../lib/useLevel";
+import { Bar } from "../components/ui";
+import { LEVELS, fmtNum } from "../lib/util";
 import { CertCanvas } from "../components/CertCanvas";
 import { fmtAmount, fmtDate } from "../lib/util";
 import type { Voucher } from "../types";
@@ -41,6 +46,7 @@ export default function Rewards() {
   const certs = useLoad(() => backend.myCertificates(), [backend, profile?.id]);
   const vouchers = useLoad(() => backend.myVouchers(), [backend, profile?.id]);
   const chs = useLoad(() => backend.challenges(), [backend]);
+  const lv = useLevel();
   const [code, setCode] = useState("");
   const [res, setRes] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
@@ -67,6 +73,19 @@ export default function Rewards() {
         <div className="card"><p>{t("rw.signin")}</p><button className="btn" onClick={() => openAuth("signin")}>{t("nav.signin")}</button></div>
       ) : (
         <>
+          <section className="card hero-char">
+            <Character i={profile.avatar} level={lv.idx} size={150} />
+            <div className="stack grow">
+              <div className="small muted">{personaName(profile.avatar, lang)}</div>
+              <h2>{t("prof.level")} {lv.idx + 1} · {lang === "de" ? lv.cur.de : lv.cur.en}</h2>
+              <p className="muted">{LORE[profile.avatar % 8][lang]}</p>
+              <Bar value={lv.pct} max={1} />
+              <p className="small muted">{lv.next ? t("prof.next", { v: fmtNum(Math.ceil(lv.next.min - lv.pts), lang), n: lang === "de" ? lv.next.de : lv.next.en }) : t("prof.max")}</p>
+              <div className="evo" aria-label={t("char.evo")}>
+                {LEVELS.map((l, k) => <span key={k} className={k <= lv.idx ? "on" : ""} title={lang === "de" ? l.de : l.en}><Character i={profile.avatar} level={k} size={46} /></span>)}
+              </div>
+            </div>
+          </section>
           <section className="section">
             <h2>{t("rw.certs")}</h2>
             {certs.loading || chs.loading ? <Spinner /> : certs.error ? <ErrorBox error={certs.error} retry={certs.reload} /> : (certs.data ?? []).length === 0 ? (

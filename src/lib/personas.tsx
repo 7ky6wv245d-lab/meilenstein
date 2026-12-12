@@ -1,3 +1,4 @@
+import { Character } from "../components/Character";
 import type { Lang } from "../types";
 
 export const PERSONAS = [
@@ -9,6 +10,17 @@ export const PERSONAS = [
   { de: "Kurier der Spree", en: "Courier of the Spree", color: "#74c69d" },
   { de: "Mauerläuferin", en: "Wall Trail Runner", color: "#c9ada7" },
   { de: "Kiez-Kartograph", en: "Kiez Cartographer", color: "#8fb8de" },
+];
+
+export const LORE: { de: string; en: string }[] = [
+  { de: "Folgt der Spree von Quelle zu Mündung und lässt kein Ufer liegen.", en: "Follows the Spree end to end and leaves no bank untouched." },
+  { de: "Kennt jeden Weg im Tiergarten und jeden Papierkorb darin.", en: "Knows every path in Tiergarten and every bin along it." },
+  { de: "Läuft hoch über dem Kiez und sieht, wo Müll liegt, bevor er fällt.", en: "Runs high above the Kiez and spots litter before it lands." },
+  { de: "Sonnenuntergänge auf der Rollbahn, zehn Kilometer am Stück.", en: "Sunsets on the runway, ten kilometres in one go." },
+  { de: "Verwandelt Kilometer in Energie und Müll in Gold.", en: "Turns kilometres into energy and litter into gold." },
+  { de: "Schnell, leicht, immer mit Beutel unterwegs.", en: "Fast, light, always carrying a bag." },
+  { de: "Folgt dem alten Mauerverlauf und erinnert mit jedem Schritt.", en: "Traces the old Wall line and remembers with every step." },
+  { de: "Zeichnet die Stadt Straße für Straße in seine Karte.", en: "Draws the city into a map, street by street." },
 ];
 
 export const personaName = (i: number, lang: Lang) => PERSONAS[((i % 8) + 8) % 8][lang];
@@ -28,12 +40,8 @@ export function Avatar({ i, size = 40 }: { i: number; size?: number }) {
   const idx = ((i % 8) + 8) % 8;
   const p = PERSONAS[idx];
   return (
-    <svg className="avatar" width={size} height={size} viewBox="0 0 40 40" role="img" aria-label={p.en}>
-      <circle cx="20" cy="20" r="19" fill="#161b18" stroke={p.color} strokeWidth="1.5" />
-      <circle cx="20" cy="20" r="15.5" fill="none" stroke={p.color} strokeOpacity=".25" />
-      <g transform="translate(8 8)" fill="none" stroke={p.color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d={EMBLEMS[idx]} />
-      </g>
-    </svg>
+    <span className="avatar-wrap" style={{ width: size, height: size, borderColor: p.color }}>
+      <Character i={idx} head size={size} title={p.en} />
+    </span>
   );
 }

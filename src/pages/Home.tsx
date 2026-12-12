@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
 import { ChallengeCard, ErrorBox, Spinner } from "../components/ui";
 import { Skyline, ContourArt } from "../components/Art";
-import { Avatar } from "../lib/personas";
+import { Avatar, PERSONAS, LORE } from "../lib/personas";
+import { Character } from "../components/Character";
 import { fmtNum, phaseOf, timeAgo } from "../lib/util";
 
 export default function Home() {
@@ -75,6 +76,20 @@ export default function Home() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="section">
+        <h2>{t("home.cast")}</h2>
+        <p className="muted">{t("home.cast.sub")}</p>
+        <ul className="cast">
+          {PERSONAS.map((p, i) => (
+            <li key={i} className="card cast-card" style={{ ["--c" as string]: p.color }}>
+              <Character i={i} level={i % 6} size={104} />
+              <strong>{p[lang]}</strong>
+              <span className="small muted">{LORE[i][lang]}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="section" id="how">

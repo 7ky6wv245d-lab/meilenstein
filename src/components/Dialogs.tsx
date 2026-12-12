@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useApp } from "../ctx";
 import { Modal } from "./ui";
 import { Avatar, PERSONAS, personaName } from "../lib/personas";
+import { Character } from "./Character";
 import { fmtNum, levelOf, points } from "../lib/util";
 import type { Challenge } from "../types";
 
@@ -165,7 +166,7 @@ export function ProfileDialog() {
           <button type="button" className="x" onClick={closeProfile} aria-label={t("common.close")}>×</button>
         </div>
         <div className="level">
-          <Avatar i={av} size={72} />
+          <Character i={av} level={lv.idx} size={96} title={personaName(av, "en")} />
           <div>
             <div className="small muted">{t("prof.level")}</div>
             <div className="level-name">{lang === "de" ? lv.cur.de : lv.cur.en}</div>
