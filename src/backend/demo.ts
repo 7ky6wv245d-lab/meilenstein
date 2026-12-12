@@ -152,6 +152,22 @@ export const demoBackend: Backend = {
     return myTotal(id);
   },
 
+  async importActivity(id, km, day, fingerprint) {
+    need();
+    const c = state.challenges.find((x) => x.id === id);
+    if (!c) throw new Error("challenge_not_found");
+    if (!state.joined.includes(id)) throw new Error("not_joined");
+    if (c.kind !== "run" || !(km >= 0.1 && km <= 100)) throw new Error("invalid_amount");
+    if (day < c.startsOn || day > c.endsOn || day > berlinToday()) throw new Error("outside_dates");
+    const fps = ((state as unknown as { fps?: string[] }).fps ??= []);
+    const key = `${id}|${fingerprint}`;
+    if (fps.includes(key)) throw new Error("duplicate_activity");
+    fps.push(key);
+    state.logs.push({ ch: id, amount: Math.round(km * 100) / 100 });
+    save();
+    return myTotal(id);
+  },
+
   async feed(): Promise<Post[]> {
     return wait(state.posts.filter((p) => !p.hidden).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((p) => ({
       ...p, kudoed: state.kudoed.includes(p.id), kudos: p.kudos + (state.kudoed.includes(p.id) ? 1 : 0), mine: state.me?.nickname === p.author,

@@ -222,3 +222,6 @@ h1, .page-head h1 { font-family: var(--display); font-weight: 400; letter-spacin
 @media (max-width: 860px) { .poster { grid-template-columns: 1fr; padding: 28px 22px 24px; } .tri { height: 340px; } }
 @media (max-width: 720px) { .band { margin-inline: -16px; } .tri { height: 300px; } }
 @media (prefers-reduced-motion: reduce) { .band-track { animation: none; } }
+
+.import-box { border-top: 1px dashed var(--outline); padding-top: 14px; margin-top: 6px; }
+.import-found { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; background: var(--surface2); border-radius: var(--r-sm); padding: 12px 14px; }

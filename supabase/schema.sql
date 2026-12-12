@@ -562,3 +562,36 @@ grant execute on function public.proposal_list() to anon, authenticated;
 grant execute on function public.verify_certificate(text) to anon, authenticated;
 grant execute on function public.impact_stats() to anon, authenticated;
 grant execute on function public.berlin_today() to anon, authenticated;
+
+-- Activity file import (GPX/TCX): one log per activity, de-duplicated by fingerprint
+alter table public.progress_logs add column if not exists fingerprint text;
+alter table public.progress_logs add column if not exists activity_on date;
+create unique index if not exists progress_logs_fp on public.progress_logs (user_id, challenge_id, fingerprint) where fingerprint is not null;
+
+create or replace function public.import_activity(p_challenge bigint, p_km numeric, p_day date, p_fingerprint text)
+returns numeric language plpgsql security definer set search_path = public as $$
+declare c public.challenges; tot numeric;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  select * into c from public.challenges where id = p_challenge and status = 'published';
+  if not found then raise exception 'challenge_not_found'; end if;
+  if c.kind <> 'run' then raise exception 'invalid_amount'; end if;
+  if not exists (select 1 from public.signups where challenge_id = p_challenge and user_id = auth.uid()) then
+    raise exception 'not_joined';
+  end if;
+  if p_day is null or p_day < c.starts_on or p_day > c.ends_on or p_day > public.berlin_today() then raise exception 'outside_dates'; end if;
+  if p_km is null or p_km < 0.1 or p_km > 100 then raise exception 'invalid_amount'; end if;
+  if p_fingerprint is null or char_length(p_fingerprint) < 8 or char_length(p_fingerprint) > 120 then raise exception 'invalid_amount'; end if;
+  begin
+    insert into public.progress_logs (challenge_id, user_id, amount, note, fingerprint, activity_on)
+    values (p_challenge, auth.uid(), round(p_km, 2), 'import', p_fingerprint, p_day);
+  exception when unique_violation then
+    raise exception 'duplicate_activity';
+  end;
+  select coalesce(sum(amount), 0) into tot from public.progress_logs where challenge_id = p_challenge and user_id = auth.uid();
+  return tot;
+end $$;
+
+revoke execute on function public.import_activity(bigint, numeric, date, text) from public, anon;
+grant execute on function public.import_activity(bigint, numeric, date, text) to authenticated;
+notify pgrst, 'reload schema';

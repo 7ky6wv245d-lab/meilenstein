@@ -172,6 +172,7 @@ export interface Backend {
   join(challengeId: number): Promise<void>;
   leave(challengeId: number): Promise<void>;
   logProgress(challengeId: number, amount: number, note?: string): Promise<number>;
+  importActivity(challengeId: number, km: number, day: string, fingerprint: string): Promise<number>;
   feed(): Promise<Post[]>;
   createPost(p: NewPost): Promise<void>;
   deletePost(post: Post): Promise<void>;

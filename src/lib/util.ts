@@ -96,6 +96,7 @@ export function errCode(e: unknown): string {
   const known = [
     "not_signed_in", "not_joined", "outside_dates", "invalid_amount", "goal_not_reached", "challenge_not_found",
     "rate_limited", "too_many_proposals", "proposal_not_open", "forbidden", "member_not_found", "post_not_found",
+    "duplicate_activity", "file_no_time", "file_empty", "file_not_run", "file_big", "file_bad",
   ];
   return known.find((k) => m.includes(k)) ?? m;
 }

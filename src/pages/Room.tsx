@@ -1,11 +1,54 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
+import type { Challenge } from "../types";
 import { Avatar } from "../lib/personas";
 import { Bar, DragJoin, ErrorBox, KindBadge, Ring, Spinner } from "../components/ui";
 import { ArtImg, KindGlyph } from "../components/Art";
+import { parseActivityFile, type ParsedActivity } from "../lib/activity";
 import { MapView } from "../components/MapView";
-import { CAP, QUICK, addDays, berlinToday, desc, fmtAmount, fmtDate, fmtNum, phaseOf, timeAgo, title, unitOf } from "../lib/util";
+import { berlinToday as _bt, CAP, QUICK, addDays, berlinToday, desc, fmtAmount, fmtDate, fmtNum, phaseOf, timeAgo, title, unitOf } from "../lib/util";
+
+
+function ImportBox({ c, onDone }: { c: Challenge; onDone: () => Promise<void> }) {
+  const { backend, t, lang, toast, errText } = useApp();
+  const [act, setAct] = useState<ParsedActivity | null>(null);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
+  const inRange = act ? act.day >= c.startsOn && act.day <= c.endsOn && act.day <= _bt() : false;
+  async function pick(f: File | undefined) {
+    setAct(null);
+    if (!f) return;
+    try { setAct(await parseActivityFile(f)); } catch (e) { toast(errText(e), "err"); if (ref.current) ref.current.value = ""; }
+  }
+  async function add() {
+    if (!act || busy) return;
+    setBusy(true);
+    try {
+      await backend.importActivity(c.id, act.km, act.day, act.fingerprint);
+      toast(t("imp.added", { km: fmtNum(act.km, lang, 2) }));
+      setAct(null);
+      if (ref.current) ref.current.value = "";
+      await onDone();
+    } catch (e) { toast(errText(e), "err"); } finally { setBusy(false); }
+  }
+  return (
+    <div className="import-box stack">
+      <h3>{t("imp.title")}</h3>
+      <p className="small muted">{t("imp.sub")}</p>
+      <input ref={ref} id={"imp-" + c.id} type="file" accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml" className="sr" onChange={(e) => pick(e.target.files?.[0])} />
+      <label htmlFor={"imp-" + c.id} className="btn ghost sm">{t("imp.pick")}</label>
+      {act && (
+        <div className="import-found">
+          <strong>{t("imp.found", { km: fmtNum(act.km, lang, 2), d: fmtDate(act.day) })}</strong>
+          {act.skippedJumps > 0 && <span className="small muted">{t("imp.jumps", { n: act.skippedJumps })}</span>}
+          {inRange ? <button className="btn" disabled={busy} onClick={add}>{t("imp.add")}</button>
+            : <span className="small muted">{t("imp.outside", { a: fmtDate(c.startsOn), b: fmtDate(c.endsOn) })}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Room() {
   const { id } = useParams();
@@ -137,6 +180,7 @@ export default function Room() {
                       ↗ {t("room.share")}
                     </button>
                   )}
+                  {c.kind === "run" && <ImportBox c={c} onDone={refresh} />}
                   <p className="small muted">{fmtDate(berlinToday())} · max. {fmtNum(CAP[c.kind], lang)} {unitOf(c.kind, lang)}</p>
                 </div>
               ) : phase === "upcoming" ? <p className="muted">{t("join.upcoming", { d: fmtDate(addDays(c.startsOn, 0)) })}</p> : null}

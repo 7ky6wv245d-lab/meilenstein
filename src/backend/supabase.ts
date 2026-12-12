@@ -159,6 +159,10 @@ export function makeSupabaseBackend(url: string, key: string, google: boolean): 
       return num(await rpc("log_progress", { p_challenge: id, p_amount: amount, p_note: note ?? null }));
     },
 
+    async importActivity(id, km, day, fingerprint) {
+      return num(await rpc("import_activity", { p_challenge: id, p_km: km, p_day: day, p_fingerprint: fingerprint }));
+    },
+
     async feed(): Promise<Post[]> {
       const rows = await rpc<Row[]>("feed", { p_limit: 60 });
       return (rows ?? []).map((r) => ({
