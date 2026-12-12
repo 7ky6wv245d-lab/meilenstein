@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
 import { ChallengeCard, ErrorBox, Spinner } from "../components/ui";
-import { fmtNum, phaseOf } from "../lib/util";
+import { Skyline, ContourArt } from "../components/Art";
+import { Avatar } from "../lib/personas";
+import { fmtNum, phaseOf, timeAgo } from "../lib/util";
 
 export default function Home() {
   const { backend, lang, t } = useApp();
   const imp = useLoad(() => backend.impact(), [backend]);
   const chs = useLoad(() => backend.challenges(), [backend]);
+  const feed = useLoad(() => backend.feed(), [backend]);
   const live = (chs.data ?? []).filter((c) => c.status === "published" && phaseOf(c) !== "done");
   const featured = live.find((c) => c.featured) ?? live[0];
   const rest = live.filter((c) => c !== featured).slice(0, 3);
@@ -23,6 +26,8 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-bg" aria-hidden="true" />
+        <ContourArt className="hero-contour" seed={7} kind="cleanup" rings={18} />
+        <Skyline className="hero-sky" />
         <p className="eyebrow">{t("hero.eyebrow")}</p>
         <h1>{t("hero.title")}</h1>
         <p className="lead">{t("hero.sub")}</p>
@@ -52,6 +57,25 @@ export default function Home() {
           <div className="grid">{rest.map((c) => <ChallengeCard key={c.id} c={c} />)}</div>
         </section>
       )}
+
+      <section className="section">
+        <div className="row between">
+          <h2>{t("home.community")}</h2>
+          <Link to="/community" className="link">{t("home.community.all")}</Link>
+        </div>
+        {feed.loading ? <Spinner /> : (feed.data ?? []).length === 0 ? (
+          <p className="muted">{t("home.community.empty")} <Link className="link" to="/community">{t("room.wall.cta")}</Link></p>
+        ) : (
+          <div className="grid">
+            {(feed.data ?? []).slice(0, 3).map((p) => (
+              <Link key={p.id} to={p.challengeId ? `/community?challenge=${p.challengeId}` : "/community"} className="card mini-post">
+                <div className="post-head"><Avatar i={p.avatar} size={30} /><div><strong>{p.nickname}</strong><div className="small muted">{timeAgo(p.createdAt, lang)}</div></div></div>
+                <p className="clamp">{p.body}</p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="section" id="how">
         <h2>{t("home.how")}</h2>

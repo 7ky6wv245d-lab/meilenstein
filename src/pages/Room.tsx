@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
 import { Avatar } from "../lib/personas";
 import { Bar, DragJoin, ErrorBox, KindBadge, Ring, Spinner } from "../components/ui";
+import { ContourArt, KindGlyph } from "../components/Art";
 import { MapView } from "../components/MapView";
-import { CAP, QUICK, addDays, berlinToday, desc, fmtAmount, fmtDate, fmtNum, phaseOf, title, unitOf } from "../lib/util";
+import { CAP, QUICK, addDays, berlinToday, desc, fmtAmount, fmtDate, fmtNum, phaseOf, timeAgo, title, unitOf } from "../lib/util";
 
 export default function Room() {
   const { id } = useParams();
@@ -13,6 +14,9 @@ export default function Room() {
   const chs = useLoad(() => backend.challenges(), [backend]);
   const parts = useLoad(() => backend.participants(cid), [backend, cid]);
   const certs = useLoad(() => backend.myCertificates(), [backend, profile?.id]);
+  const wall = useLoad(() => backend.feed(), [backend, profile?.id]);
+  const nav = useNavigate();
+  const [lastLog, setLastLog] = useState<number | null>(null);
   const [custom, setCustom] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -54,6 +58,7 @@ export default function Room() {
       await backend.logProgress(c!.id, v);
       toast(t("room.logged", { v: fmtAmount(c!.kind, v, lang) }));
       setCustom("");
+      setLastLog(v);
       await refresh();
     } catch (e) { toast(errText(e), "err"); } finally { setBusy(false); }
   }
@@ -82,6 +87,10 @@ export default function Room() {
   return (
     <>
       <p><Link className="link" to="/challenges">← {t("ch.back")}</Link></p>
+      <div className="room-banner">
+        <ContourArt seed={c.id} kind={c.kind} rings={20} />
+        <span className="glyph"><KindGlyph kind={c.kind} size={44} /></span>
+      </div>
       <header className="room-head">
         <div>
           <div className="row gap"><KindBadge kind={c.kind} /><span className={"phase ph-" + phase}>{t("ch.phase." + phase)}</span></div>
@@ -123,6 +132,11 @@ export default function Room() {
                     </label>
                     <button className="btn" disabled={busy || !custom}>{t("room.add")}</button>
                   </form>
+                  {lastLog !== null && (
+                    <button className="btn ghost sm share-btn" onClick={() => nav(`/community?challenge=${c.id}&km=${c.kind === "steps" ? "" : lastLog}&text=${encodeURIComponent(t("room.share.text", { v: fmtAmount(c.kind, lastLog, lang), c: title(c, lang) }))}`)}>
+                      ↗ {t("room.share")}
+                    </button>
+                  )}
                   <p className="small muted">{fmtDate(berlinToday())} · max. {fmtNum(CAP[c.kind], lang)} {unitOf(c.kind, lang)}</p>
                 </div>
               ) : phase === "upcoming" ? <p className="muted">{t("join.upcoming", { d: fmtDate(addDays(c.startsOn, 0)) })}</p> : null}
@@ -131,6 +145,26 @@ export default function Room() {
         </section>
       )}
       {!isIn && phase !== "done" && <p className="muted">{t("room.joinfirst")}</p>}
+
+      <section className="section">
+        <div className="row between">
+          <h2>{t("room.wall")}</h2>
+          <Link className="link" to={`/community?challenge=${c.id}`}>{t("home.community.all")}</Link>
+        </div>
+        {wall.loading ? <Spinner /> : (() => {
+          const ps = (wall.data ?? []).filter((p) => p.challengeId === c.id).slice(0, 3);
+          return ps.length === 0 ? (
+            <p className="muted">{t("room.wall.empty")} <Link className="link" to={`/community?challenge=${c.id}`}>{t("room.wall.cta")}</Link></p>
+          ) : (
+            <div className="grid">{ps.map((p) => (
+              <Link key={p.id} to={`/community?challenge=${c.id}`} className="card mini-post">
+                <div className="post-head"><Avatar i={p.avatar} size={30} /><div><strong>{p.nickname}</strong><div className="small muted">{timeAgo(p.createdAt, lang)}</div></div></div>
+                <p className="clamp">{p.body}</p>
+              </Link>
+            ))}</div>
+          );
+        })()}
+      </section>
 
       <section className="section">
         <h2>{t("room.leaderboard")}</h2>

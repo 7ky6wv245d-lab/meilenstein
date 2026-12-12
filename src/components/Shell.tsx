@@ -35,9 +35,15 @@ export function Header() {
           ))}
         </nav>
         <div className="head-actions">
-          <button className="lang" onClick={() => setLang(lang === "de" ? "en" : "de")} aria-label={t("common.lang")}>
-            {lang === "de" ? "EN" : "DE"}
-          </button>
+          <div className="langswitch" role="group" aria-label={t("common.lang")}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
+            {(["de", "en"] as const).map((l) => (
+              <button key={l} type="button" className={lang === l ? "on" : ""} aria-pressed={lang === l} lang={l}
+                title={l === "de" ? "Deutsch" : "English"} onClick={() => setLang(l)}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
           {profile ? (
             <button className="me" onClick={openProfile} aria-label={t("nav.profile")}>
               <Avatar i={profile.avatar} size={34} />

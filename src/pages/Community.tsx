@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp, useLoad } from "../ctx";
 import { Avatar } from "../lib/personas";
 import { Bar, ErrorBox, Spinner } from "../components/ui";
@@ -15,6 +16,21 @@ export default function Community() {
   const [ch, setCh] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sp, setSp] = useSearchParams();
+  const filter = sp.get("challenge") ?? "";
+  const [prefilled, setPrefilled] = useState(false);
+  useEffect(() => {
+    const txt = sp.get("text");
+    if (txt) {
+      setBody(txt.slice(0, 500));
+      const k = Number((sp.get("km") ?? "").replace(",", "."));
+      if (k > 0 && k <= 500) setKm(String(k));
+      setPrefilled(true);
+      const n = new URLSearchParams(sp); n.delete("text"); n.delete("km"); setSp(n, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (filter) setCh(filter); }, [filter]);
   const fileRef = useRef<HTMLInputElement>(null);
   const [pk, setPk] = useState<Kind>("cleanup");
   const [pt, setPt] = useState("");
@@ -107,11 +123,18 @@ export default function Community() {
             <div className="card"><button className="btn ghost" onClick={() => openAuth("signin")}>{t("com.post.signin")}</button></div>
           )}
 
+          {prefilled && <p className="small muted">{t("com.prefill")}</p>}
+          <div className="chips" role="group" aria-label={t("com.filter")}>
+            <button className={"chip" + (!filter ? " on" : "")} onClick={() => { const n = new URLSearchParams(sp); n.delete("challenge"); setSp(n); }}>{t("com.filter.all")}</button>
+            {(chs.data ?? []).filter((c) => c.status === "published").map((c) => (
+              <button key={c.id} className={"chip" + (filter === String(c.id) ? " on" : "")} onClick={() => { const n = new URLSearchParams(sp); n.set("challenge", String(c.id)); setSp(n); }}>{title(c, lang)}</button>
+            ))}
+          </div>
           {feed.loading ? <Spinner /> : feed.error ? <ErrorBox error={feed.error} retry={feed.reload} /> : (feed.data ?? []).length === 0 ? (
             <p className="muted">{t("com.empty")}</p>
           ) : (
             <ul className="feed">
-              {(feed.data ?? []).map((p) => (
+              {(feed.data ?? []).filter((p) => !filter || String(p.challengeId) === filter).map((p) => (
                 <li key={p.id} className="card post">
                   <div className="post-head">
                     <Avatar i={p.avatar} size={38} />
@@ -121,6 +144,7 @@ export default function Community() {
                     </div>
                   </div>
                   <p className="post-body">{p.body}</p>
+                  {p.challengeId && chName(p.challengeId) && <Link className="link small" to={`/challenges/${p.challengeId}`}>→ {t("com.to.room")}: {chName(p.challengeId)}</Link>}
                   {p.photoUrl && <img className="post-photo" src={p.photoUrl} alt="" loading="lazy" />}
                   <div className="row gap">
                     <button className={"btn ghost sm" + (p.kudoed ? " on" : "")} aria-pressed={p.kudoed} onClick={() => kudos(p)}>♥ {t("com.kudos")} {p.kudos}</button>
